@@ -1,0 +1,1 @@
+# Panduan-analisis-multiframe-saat-trading
