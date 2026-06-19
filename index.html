@@ -1,0 +1,556 @@
+<h2 class="sr-only">Panduan analisis multi-timeframe trading: cara membaca sinyal dari TF besar ke kecil, dengan contoh nyata saham ESIP.</h2>
+
+<style>
+/* --- CONFIGURATION & MODERN RESETS --- */
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f8fafc;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-border-secondary: #cbd5e1;
+  --color-border-tertiary: #e2e8f0;
+  --border-radius-lg: 16px;
+  --border-radius-md: 12px;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+}
+
+* { 
+  box-sizing: border-box; 
+  margin: 0; 
+  padding: 0; 
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: #f1f5f9;
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 16px 16px;
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+}
+
+/* --- ACCESSIBILITY --- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- MAIN WRAPPER --- */
+.wrap { 
+  padding: 1.5rem; 
+  font-family: var(--font-sans); 
+  max-width: 540px; 
+  width: 100%;
+  background: var(--color-background-primary);
+  border-radius: 24px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+/* --- NAVIGATION TABS --- */
+.tabs { 
+  display: flex; 
+  gap: 8px; 
+  flex-wrap: nowrap; 
+  overflow-x: auto;
+  margin-bottom: 1.5rem; 
+  padding-bottom: 4px;
+  scrollbar-width: none; /* Hide scrollbar for Firefox */
+}
+.tabs::-webkit-scrollbar {
+  display: none; /* Hide scrollbar for Chrome/Safari */
+}
+
+.tab { 
+  font-size: 13px; 
+  font-weight: 600;
+  padding: 8px 16px; 
+  border-radius: 20px; 
+  border: 1px solid var(--color-border-tertiary); 
+  background: var(--color-background-secondary); 
+  color: var(--color-text-secondary); 
+  cursor: pointer; 
+  font-family: var(--font-sans); 
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.tab:hover {
+  background: #e2e8f0;
+  color: var(--color-text-primary);
+}
+.tab.on { 
+  background: var(--color-text-primary); 
+  color: var(--color-background-primary); 
+  border-color: var(--color-text-primary); 
+  box-shadow: var(--shadow-md);
+}
+
+/* --- PANES & TYPOGRAPHY --- */
+.pane { display: none; animation: fadeIn 0.3s ease-in-out; }
+.pane.on { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sec { 
+  font-size: 11px; 
+  font-weight: 700; 
+  letter-spacing: .08em; 
+  text-transform: uppercase; 
+  color: #64748b; 
+  margin-bottom: 12px; 
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+}
+.sec::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 12px;
+  background: #3b82f6;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+.divider { 
+  border: none; 
+  border-top: 1px dashed var(--color-border-secondary); 
+  margin: 1.5rem 0; 
+}
+
+/* --- CARDS & ROWS --- */
+.card { 
+  background: var(--color-background-secondary); 
+  border: 1px solid var(--color-border-tertiary); 
+  border-radius: var(--border-radius-lg); 
+  padding: 16px; 
+  margin-bottom: 12px; 
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.card-head { 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  margin-bottom: 10px; 
+}
+.ctitle { 
+  font-size: 15px; 
+  font-weight: 600; 
+  color: var(--color-text-primary); 
+}
+
+.badge { 
+  font-size: 11px; 
+  font-weight: 700;
+  padding: 4px 10px; 
+  border-radius: 12px; 
+  letter-spacing: 0.02em;
+}
+.b-bull { background: #dcfce7 !important; color: #15803d !important; }
+.b-bear { background: #fee2e2 !important; color: #b91c1c !important; }
+.b-neut { background: #fef3c7 !important; color: #b45309 !important; }
+
+.cdesc { 
+  font-size: 13.5px; 
+  color: var(--color-text-secondary); 
+  line-height: 1.6; 
+}
+
+.row { 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  padding: 10px 0; 
+  border-bottom: 1px solid var(--color-border-tertiary); 
+  font-size: 13.5px; 
+}
+.row:last-child { border-bottom: none; }
+.rl { color: var(--color-text-secondary); font-weight: 500; }
+.rv { font-weight: 600; color: var(--color-text-primary); text-align: right; margin-left: 12px; }
+
+/* --- COLOR UTILITIES (SEMANTIC) --- */
+.green { color: #16a34a !important; }
+.red { color: #dc2626 !important; }
+.amber { color: #d97706 !important; }
+.blue { color: #2563eb !important; }
+
+/* --- CALLOUT BOXES --- */
+.info, .warn, .danger, .good { 
+  border-radius: var(--border-radius-md); 
+  padding: 14px 16px; 
+  margin-bottom: 12px; 
+  font-size: 13.5px; 
+  line-height: 1.6; 
+  box-shadow: var(--shadow-sm);
+}
+.info   { background: #f0fdf4; border-left: 4px solid #3b82f6; color: #1e3a8a; background: #eff6ff; }
+.warn   { background: #fffbeb; border-left: 4px solid #f59e0b; color: #78350f; }
+.danger { background: #fef2f2; border-left: 4px solid #ef4444; color: #7f1d1d; }
+.good   { background: #f0fdf4; border-left: 4px solid #22c55e; color: #14532d; }
+
+/* --- TIMEFRAME GRID --- */
+.tf-grid { 
+  display: grid; 
+  grid-template-columns: repeat(2, 1fr); 
+  gap: 10px; 
+  margin-bottom: 1.25rem; 
+}
+.tf-card { 
+  border-radius: var(--border-radius-md); 
+  padding: 14px; 
+  text-align: center; 
+  border: 1px solid var(--color-border-tertiary); 
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
+}
+.tf-card:hover { transform: scale(1.02); }
+.tf-name { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.tf-status { font-size: 16px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.02em; }
+.tf-note { font-size: 11.5px; line-height: 1.4; font-weight: 500; }
+
+/* --- ARROW CHAIN TIMELINE --- */
+.arrow-chain { 
+  display: flex; 
+  align-items: center; 
+  gap: 8px; 
+  margin: 16px 0; 
+  flex-wrap: wrap; 
+}
+.ac-item { 
+  font-size: 12px; 
+  font-weight: 600;
+  padding: 8px 14px; 
+  border-radius: 12px; 
+  border: 1px solid var(--color-border-secondary); 
+  background: var(--color-background-secondary); 
+  color: var(--color-text-primary); 
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+.ac-arrow { font-size: 14px; color: #94a3b8; font-weight: bold; }
+
+/* --- SIGNAL LIST BOXES --- */
+.signal-box { 
+  display: flex; 
+  gap: 12px; 
+  margin-bottom: 12px; 
+  align-items: flex-start; 
+  padding: 12px;
+  border-radius: var(--border-radius-md);
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-border-tertiary);
+}
+.sig-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; box-shadow: 0 0 0 3px rgba(0,0,0,0.05); }
+.sig-body { flex: 1; }
+.sig-title { font-size: 13.5px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 4px; }
+.sig-desc { font-size: 12.5px; color: var(--color-text-secondary); line-height: 1.5; }
+
+/* --- ACTION CONTEXT BUTTON --- */
+.pane button, button[onclick^="sendPrompt"] {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border: none !important;
+  padding: 14px 20px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  border-radius: var(--border-radius-md) !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3) !important;
+  transition: all 0.2s ease !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.pane button:hover, button[onclick^="sendPrompt"]:hover {
+  background: #1d4ed8 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4) !important;
+}
+.pane button:active, button[onclick^="sendPrompt"]:active {
+  transform: translateY(1px) !important;
+}
+
+/* --- MOBILE RESPONSIVE TUNING --- */
+@media (max-width: 480px) {
+  .wrap { padding: 1rem; border-radius: 16px; }
+  .tf-grid { grid-template-columns: 1fr; }
+  .row { flex-direction: row; align-items: center; }
+  .rv { font-size: 12.5px; }
+  .rl { font-size: 12.5px; }
+}
+</style>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab on" onclick="go('konsep',this)">Konsep MTF</button>
+    <button class="tab" onclick="go('esip',this)">Kondisi ESIP</button>
+    <button class="tab" onclick="go('cara',this)">Cara Analisis</button>
+    <button class="tab" onclick="go('action',this)">Action Plan</button>
+  </div>
+
+  <!-- TAB 1: KONSEP -->
+  <div id="pane-konsep" class="pane on">
+    <p class="sec">Apa itu Multi-Timeframe (MTF) analysis?</p>
+
+    <div class="info">
+      Analoginya simpel: bayangkan kamu mau perjalanan dari Jambi ke Jakarta. <strong style="font-weight:500;">Peta nasional</strong> (Weekly/Monthly) kasih tahu arah besarnya. <strong style="font-weight:500;">Peta kota</strong> (Daily) kasih tahu kondisi jalan saat ini. <strong style="font-weight:500;">GPS real-time</strong> (5m/15m) kasih tahu belokan berikutnya. Kamu tetap butuh ketiga-tiganya — tapi yang paling penting adalah arah besar dulu.
+    </div>
+
+    <p class="sec" style="margin-top:1rem;">Hierarki timeframe</p>
+    <div class="tf-grid">
+      <div class="tf-card" style="background:#E6F1FB; border-color:#85B7EB;">
+        <p class="tf-name" style="color:#0C447C;">Monthly / Weekly</p>
+        <p class="tf-status" style="color:#185FA5;">BOSS TF</p>
+        <p class="tf-note" style="color:#185FA5;">Menentukan bias utama. Tidak bisa dilawan.</p>
+      </div>
+      <div class="tf-card" style="background:#EAF3DE; border-color:#97C459;">
+        <p class="tf-name" style="color:#27500A;">Daily</p>
+        <p class="tf-status" style="color:#3B6D11;">NAVIGATOR</p>
+        <p class="tf-note" style="color:#3B6D11;">Konfirmasi tren dan cari area entry.</p>
+      </div>
+      <div class="tf-card" style="background:#FAEEDA; border-color:#EF9F27;">
+        <p class="tf-name" style="color:#633806;">H4 / H1</p>
+        <p class="tf-status" style="color:#854F0B;">TIMING</p>
+        <p class="tf-note" style="color:#854F0B;">Timing entry yang lebih presisi.</p>
+      </div>
+      <div class="tf-card" style="background:#FCEBEB; border-color:#F09595;">
+        <p class="tf-name" style="color:#791F1F;">5m / 15m</p>
+        <p class="tf-status" style="color:#A32D2D;">TRIGGER</p>
+        <p class="tf-note" style="color:#791F1F;">Hanya untuk eksekusi, bukan keputusan.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <p class="sec">Jawaban pertanyaanmu: bullish besar, bearish kecil = apa?</p>
+
+    <div class="good">
+      <span style="font-weight:500;">Ini namanya: koreksi dalam uptrend (pullback).</span><br>
+      Weekly/Monthly bullish = tren besar masih naik. 5m bearish = harga sedang koreksi jangka pendek. Ini adalah kondisi yang SEHAT dan justru sering jadi peluang entry terbaik — beli di saat koreksi, bukan saat harga sudah tinggi.
+    </div>
+
+    <div class="warn">
+      <span style="font-weight:500;">Yang berbahaya adalah sebaliknya:</span> kalau Weekly/Monthly bearish tapi kamu mau swing dengan harapan harga naik. Itu melawan arus besar — hasilnya banyak yang nyangkut.
+    </div>
+
+    <p class="sec" style="margin-top:1rem;">Kombinasi sinyal dan artinya</p>
+    <div class="signal-box">
+      <div class="sig-dot" style="background:#639922;"></div>
+      <div class="sig-body">
+        <p class="sig-title">Weekly Bull + Daily Bull + 5m Bear</p>
+        <p class="sig-desc">Kondisi ideal. Koreksi di TF kecil dalam tren besar yang bullish. Tunggu 5m kembali bullish atau konfirmasi di H1 = entry bagus.</p>
+      </div>
+    </div>
+    <div class="signal-box">
+      <div class="sig-dot" style="background:#639922;"></div>
+      <div class="sig-body">
+        <p class="sig-title">Weekly Bull + Daily Bull + 5m Bull</p>
+        <p class="sig-desc">Alignment sempurna, tapi hati-hati sudah terlalu jauh naik. Cek apakah harga dekat resistance — kalau iya, tunggu pullback dulu.</p>
+      </div>
+    </div>
+    <div class="signal-box">
+      <div class="sig-dot" style="background:#EF9F27;"></div>
+      <div class="sig-body">
+        <p class="sig-title">Weekly Bull + Daily Bear + 5m Bear</p>
+        <p class="sig-desc">Hati-hati. Tren besar masih bagus, tapi koreksi di Daily bisa dalam. Tunggu Daily konfirmasi balik dulu sebelum entry.</p>
+      </div>
+    </div>
+    <div class="signal-box">
+      <div class="sig-dot" style="background:#E24B4A;"></div>
+      <div class="sig-body">
+        <p class="sig-title">Weekly Bear + Daily Bear + 5m Bull</p>
+        <p class="sig-desc">Jangan dikejar. Ini hanya rebound kecil di tengah downtrend besar. Sangat rawan fakeout. Lebih baik hindari.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ESIP -->
+  <div id="pane-esip" class="pane">
+    <p class="sec">Status ESIP per 19 Juni 2026 — berdasarkan chart kamu</p>
+
+    <div class="tf-grid">
+      <div class="tf-card" style="background:#EAF3DE; border-color:#97C459;">
+        <p class="tf-name" style="color:#27500A;">Weekly</p>
+        <p class="tf-status" style="color:#3B6D11;">BULLISH</p>
+        <p class="tf-note" style="color:#3B6D11;">Uptrend kuat dari 2024. Candle minggu ini +17.70%</p>
+      </div>
+      <div class="tf-card" style="background:#FAEEDA; border-color:#EF9F27;">
+        <p class="tf-name" style="color:#633806;">Daily</p>
+        <p class="tf-status" style="color:#854F0B;">KOREKSI</p>
+        <p class="tf-note" style="color:#854F0B;">Daily candle -10.53%. Sedang pullback dari puncak.</p>
+      </div>
+      <div class="tf-card" style="background:#FCEBEB; border-color:#F09595;">
+        <p class="tf-name" style="color:#791F1F;">5 Menit</p>
+        <p class="tf-status" style="color:#A32D2D;">BEARISH</p>
+        <p class="tf-note" style="color:#791F1F;">Harga konsolidasi turun. RSI 41.8, MACD negatif.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <p class="sec">Kesimpulan kondisi ESIP sekarang</p>
+
+    <div class="warn">
+      <span style="font-weight:500;">ESIP sedang dalam fase pullback dalam uptrend besar.</span><br>
+      Weekly masih bullish kuat (naik dari 30-an ke 149 di puncak), tapi Daily dan 5m sedang koreksi. Candle Daily hari ini -10.53% itu koreksi yang cukup dalam — dari high 149 ke close 68 harian, artinya ada tekanan jual yang signifikan.
+    </div>
+
+    <p class="sec" style="margin-top:1rem;">Data kunci dari chart</p>
+    <div class="card">
+      <div class="row"><span class="rl">Harga sekarang</span><span class="rv">133–134</span></div>
+      <div class="row"><span class="rl">MA20 Weekly</span><span class="rv green">~102 (harga di atas MA20 = bullish)</span></div>
+      <div class="row"><span class="rl">MA50 Weekly</span><span class="rv green">~87 (harga jauh di atas = kuat)</span></div>
+      <div class="row"><span class="rl">Resistance kuat</span><span class="rv red">~181 (level tertinggi chart)</span></div>
+      <div class="row"><span class="rl">Support terdekat</span><span class="rv amber">~121 (level horizontal penting)</span></div>
+      <div class="row"><span class="rl">Support kuat</span><span class="rv">~102 (MA20 Weekly)</span></div>
+      <div class="row"><span class="rl">RSI 14 Weekly</span><span class="rv amber">56.7 — netral, ruang naik masih ada</span></div>
+      <div class="row"><span class="rl">RSI 14 Daily</span><span class="rv amber">53.4 — turun, tapi belum oversold</span></div>
+      <div class="row"><span class="rl">RSI 14 5m</span><span class="rv red">41.8 — melemah</span></div>
+      <div class="row"><span class="rl">Volume hari ini</span><span class="rv green">355M — sangat aktif</span></div>
+      <div class="row"><span class="rl">SuperTrend</span><span class="rv green">Masih hijau di Weekly</span></div>
+      <div class="row"><span class="rl">MACD 5m</span><span class="rv red">-0.70 / -0.71 — bearish momentum</span></div>
+    </div>
+
+    <div class="danger">
+      <span style="font-weight:500;">Peringatan:</span> Candle Daily -10.53% dengan close di 68 (padahal high 78) itu sinyal ada selling pressure yang kuat. Harga sempat spike tinggi lalu dijual. Ini bukan koreksi normal yang sehat — ini lebih mirip distribusi atau profit taking masif. Jangan buru-buru beli hanya karena Weekly masih hijau.
+    </div>
+  </div>
+
+  <!-- TAB 3: CARA ANALISIS -->
+  <div id="pane-cara" class="pane">
+    <p class="sec">Framework analisis chart yang benar — top-down</p>
+
+    <div class="info">
+      <span style="font-weight:500;">Urutan wajib: dari TF besar ke TF kecil.</span><br>
+      Jangan terbalik. Banyak trader pemula lihat chart 5m dulu terus langsung entry. Itu seperti navigasi sambil melihat ke bawah — kamu tahu kaki kamu melangkah, tapi tidak tahu mau ke mana.
+    </div>
+
+    <div class="arrow-chain">
+      <span class="ac-item">Monthly / Weekly</span>
+      <span class="ac-arrow">→</span>
+      <span class="ac-item">Daily</span>
+      <span class="ac-arrow">→</span>
+      <span class="ac-item">H4 / H1</span>
+      <span class="ac-arrow">→</span>
+      <span class="ac-item">5m / 15m</span>
+    </div>
+
+    <div class="divider"></div>
+    <p class="sec">Langkah 1 — Baca Weekly/Monthly dulu</p>
+    <div class="card">
+      <p class="cdesc">Pertanyaan yang harus dijawab di TF ini:</p>
+      <div class="row"><span class="rl">Tren utama</span><span class="rv">Naik, turun, atau sideways?</span></div>
+      <div class="row"><span class="rl">Posisi vs MA50/MA200</span><span class="rv">Di atas = bullish, di bawah = bearish</span></div>
+      <div class="row"><span class="rl">Support/Resistance besar</span><span class="rv">Di mana level-level penting historis?</span></div>
+      <div class="row"><span class="rl">Kesimpulan</span><span class="rv">Boleh beli, boleh jual, atau skip?</span></div>
+    </div>
+
+    <p class="sec">Langkah 2 — Baca Daily untuk konfirmasi</p>
+    <div class="card">
+      <p class="cdesc">Pertanyaan yang harus dijawab di TF ini:</p>
+      <div class="row"><span class="rl">Apakah tren Daily sejalan dengan Weekly?</span><span class="rv">Kalau tidak, hati-hati</span></div>
+      <div class="row"><span class="rl">Fase harga</span><span class="rv">Akumulasi / breakout / pullback / distribusi?</span></div>
+      <div class="row"><span class="rl">Volume</span><span class="rv">Naik saat harga naik = sehat</span></div>
+      <div class="row"><span class="rl">Area entry ideal</span><span class="rv">Support Daily terdekat</span></div>
+    </div>
+
+    <p class="sec">Langkah 3 — H1/H4 untuk timing</p>
+    <div class="card">
+      <p class="cdesc">Pertanyaan yang harus dijawab:</p>
+      <div class="row"><span class="rl">RSI H1</span><span class="rv">Sudah oversold? = potensi rebound</span></div>
+      <div class="row"><span class="rl">MACD H1</span><span class="rv">Golden cross / dead cross?</span></div>
+      <div class="row"><span class="rl">Candle pattern</span><span class="rv">Hammer / bullish engulfing = sinyal entry</span></div>
+    </div>
+
+    <p class="sec">Langkah 4 — 5m hanya untuk eksekusi</p>
+    <div class="card">
+      <p class="cdesc">Di sini kamu hanya cari momentum entry terbaik — bukan keputusan apakah mau beli atau tidak. Keputusan sudah dibuat di TF lebih besar.</p>
+      <div class="row"><span class="rl">Fungsi 5m</span><span class="rv">Cari candle konfirmasi, entry presisi</span></div>
+      <div class="row"><span class="rl">Bukan untuk</span><span class="rv red">Menentukan arah tren saham</span></div>
+      <div class="row"><span class="rl">Bukan untuk</span><span class="rv red">Memutuskan beli atau tidak beli</span></div>
+    </div>
+
+    <div class="good">
+      <span style="font-weight:500;">Aturan emas MTF:</span> Jangan pernah masuk posisi swing hanya karena 5m bullish. 5m bullish itu cuma noise kalau Daily dan Weekly tidak mendukung. Sebaliknya, kalau Weekly dan Daily bullish tapi 5m bearish — itu justru peluang entry yang lebih bagus karena harganya lebih murah.
+    </div>
+  </div>
+
+  <!-- TAB 4: ACTION PLAN -->
+  <div id="pane-action" class="pane">
+    <p class="sec">Action plan ESIP berdasarkan kondisi MTF hari ini</p>
+
+    <div class="warn">
+      <span style="font-weight:500;">Status: Tunggu — jangan entry dulu.</span><br>
+      Weekly bullish tapi Daily baru kena koreksi dalam (-10.53%). Belum ada konfirmasi pembalikan. Masuk sekarang = menangkap pisau jatuh.
+    </div>
+
+    <div class="divider"></div>
+    <p class="sec">Yang harus kamu pantau selanjutnya</p>
+
+    <div class="card">
+      <div class="row"><span class="rl">Support paling penting dipantau</span><span class="rv amber">121 — level horisontal kuat</span></div>
+      <div class="row"><span class="rl">Kalau jebol 121</span><span class="rv red">Harga bisa lanjut ke 102–87</span></div>
+      <div class="row"><span class="rl">Kalau mantul dari 121</span><span class="rv green">Peluang entry mulai terbuka</span></div>
+      <div class="row"><span class="rl">Konfirmasi entry Daily</span><span class="rv">Candle hijau dengan volume kuat di support</span></div>
+      <div class="row"><span class="rl">Target swing jika entry dari 121</span><span class="rv green">133 → 152 → 181</span></div>
+      <div class="row"><span class="rl">Stop Loss jika entry dari 121</span><span class="rv red">Di bawah 115 (break support = exit)</span></div>
+    </div>
+
+    <div class="divider"></div>
+    <p class="sec">Tiga skenario ke depan</p>
+
+    <div class="card" style="border-left: 2px solid #639922;">
+      <p class="ctitle green" style="margin-bottom:6px;">Skenario A — Bullish Lanjut</p>
+      <p class="cdesc">Harga pullback ke 121–125 lalu muncul candle reversal kuat dengan volume besar. Daily RSI turun ke 40–45. Entry ideal di zona ini. Target 152 kemudian 181.</p>
+    </div>
+    <div class="card" style="border-left: 2px solid #EF9F27;">
+      <p class="ctitle amber" style="margin-bottom:6px;">Skenario B — Konsolidasi Dulu</p>
+      <p class="cdesc">Harga sideways di area 121–135 beberapa hari, volume mulai kering. Tunggu breakout dari range ini dengan volume besar sebelum entry.</p>
+    </div>
+    <div class="card" style="border-left: 2px solid #E24B4A;">
+      <p class="ctitle red" style="margin-bottom:6px;">Skenario C — Koreksi Lebih Dalam</p>
+      <p class="cdesc">Support 121 jebol dengan candle bearish besar. Harga bisa turun ke MA20 Weekly di sekitar 102. Kalau ini terjadi — jangan masuk, tunggu sampai ada konfirmasi di 102.</p>
+    </div>
+
+    <div class="good" style="margin-top:4px;">
+      <span style="font-weight:500;">Kesimpulan:</span> ESIP masih menarik secara Weekly, tapi bukan waktu yang tepat untuk entry hari ini. Pantau support 121. Kalau mantul kuat dengan volume, itu waktu masuk. Sabar itu lebih menguntungkan daripada buru-buru.
+    </div>
+
+    <button style="margin-top:12px; width:100%;" onclick="sendPrompt('Analisis ESIP lengkap dengan support, resistance, entry, TP, SL, dan RRR sesuai format analisis saham yang proper')">
+      Minta analisis ESIP lengkap dengan trading plan ↗
+    </button>
+  </div>
+</div>
+
+<script>
+function go(id, btn) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+  document.getElementById('pane-' + id).classList.add('on');
+  btn.classList.add('on');
+}
+
+// Tambahan fungsi agar ketika tombol "Minta analisis" diklik tidak memicu error unhandled function.
+function sendPrompt(msg) {
+  console.log("Prompt target:", msg);
+  alert("Prompt analisis siap dikirim ke AI:\n\n" + msg);
+}
+</script>
